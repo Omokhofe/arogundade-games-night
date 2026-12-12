@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games Night at the Arogundades</title>
+<meta name="claude:search" content="An interactive party invitation that guests click through card by card: the date and time, the games, a hot-take presentation challenge with claimable topics, a potluck note and an RSVP form that reveals the address after a yes. Bright yellow, playful game-board look with chunky cards and hard shadows. Also an RSVP page, e-invite or party microsite.">
+<meta property="og:title" content="Games Night at the Arogundades!">
+<meta property="og:description" content="Fri 18 Dec · 6:30pm. Games, food, rage-bait PowerPoints. Tap to open your invite.">
+<meta property="og:image" content="https://arogundade-games-night.vercel.app/photo.jpg">
+<meta name="theme-color" content="#ffd23f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='%23ff4f8b' stroke='%231b1424' stroke-width='5'/%3E%3Ccircle cx='22' cy='22' r='5' fill='%231b1424'/%3E%3Ccircle cx='42' cy='42' r='5' fill='%231b1424'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%231b1424'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17121f);--card:light-dark(#fffaf0,#251d30);--ink:light-dark(#1b1424,#fbf1df);--soft:light-dark(#5a4f63,#c9bccf);--pink:#ff4f8b;--blue:light-dark(#2f63e8,#7d9dff);--orange:#ff7a1a;--mute:light-dark(#f1e7d2,#32283e);--sh:7px 7px 0 var(--ink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,h4{font-family:Unbounded,"DM Sans",sans-serif;line-height:1.05;margin:0 0 .5em;font-weight:800}
+h2{font-size:clamp(28px,6.5vw,40px)}h3{font-size:22px}h4{font-size:17px}
+p{margin:0 0 .9em}a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.doodles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.doodles svg{position:absolute;opacity:.9}
+.top{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:18px 16px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.logo{font:800 13px/1 Unbounded,sans-serif;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:99px}
+.pips{display:flex;gap:6px}
+.pips button{width:14px;height:14px;border-radius:4px;border:2.5px solid var(--ink);background:transparent;padding:0;transform:rotate(45deg)}
+.pips button.on{background:var(--pink)}
+.pips button.done{background:var(--ink)}
+</style>
+<div class="doodles" aria-hidden="true">
+  <svg style="left:-18px;top:16%;width:92px;transform:rotate(-14deg)" viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="54" rx="12" fill="#ff4f8b" stroke="currentColor" stroke-width="4"/><circle cx="20" cy="20" r="5"/><circle cx="44" cy="44" r="5"/><circle cx="44" cy="20" r="5"/><circle cx="20" cy="44" r="5"/></svg>
+  <svg style="right:-22px;top:58%;width:100px;transform:rotate(16deg)" viewBox="0 0 60 84"><rect x="4" y="4" width="52" height="76" rx="8" fill="#fffaf0" stroke="#1b1424" stroke-width="4"/><path d="M30 26c-6-9-18-3-12 6l12 14 12-14c6-9-6-15-12-6z" fill="#ff4f8b"/><text x="10" y="22" font-family="Unbounded" font-weight="800" font-size="12" fill="#1b1424">A</text></svg>
+  <svg style="right:4%;bottom:18%;width:46px" viewBox="0 0 40 40"><path d="M20 2l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#2f63e8" stroke="#1b1424" stroke-width="3"/></svg>
+  <svg style="left:5%;bottom:6%;width:54px" viewBox="0 0 40 40"><path d="M20 2l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#ff7a1a" stroke="#1b1424" stroke-width="3"/></svg>
+</div>
+
+<header class="top">
+  <span class="logo">Games Night @ the Arogundades</span>
+  <nav class="pips" id="pips" aria-label="Invite pages"></nav>
+</header>
+
+<style>
+main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:18px 16px 120px}
+.screen{display:none}
+.screen.on{display:block;animation:deal .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes deal{from{opacity:0;transform:translateY(26px) rotate(-1.5deg)}}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:24px;box-shadow:var(--sh);padding:clamp(20px,5.5vw,36px)}
+.kicker{display:inline-block;font-weight:700;font-size:14px;background:var(--pink);color:#fff;border:2.5px solid var(--ink);border-radius:99px;padding:4px 12px;margin-bottom:14px;transform:rotate(-2deg)}
+.lead{font-size:18px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border:3px solid var(--ink);border-radius:14px;background:var(--ink);color:var(--card);font-weight:700;font-size:17px;box-shadow:4px 4px 0 var(--pink);text-decoration:none;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--pink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--pink)}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.link{background:none;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:3px;font-weight:600;color:var(--soft);min-height:44px}
+.note{font-size:13px;color:var(--soft)}
+</style>
+<main id="stage">
+
+<!-- 1 · COVER -->
+<style>
+.cover{text-align:center}
+.polaroid{margin:4px auto 22px;width:min(300px,78%);background:#fff;padding:12px 12px 14px;border:3px solid var(--ink);border-radius:6px;box-shadow:var(--sh);transform:rotate(-3deg);position:relative}
+.polaroid img{display:block;width:100%;aspect-ratio:454/421;object-fit:cover;border-radius:2px;background:#eee}
+.polaroid .ph{display:none;aspect-ratio:454/421;background:#ffe7ef;border-radius:2px;place-items:center}
+.polaroid.nophoto img{display:none}.polaroid.nophoto .ph{display:grid}
+.polaroid figcaption{font:600 14px/1.2 "DM Sans",sans-serif;color:#1b1424;margin-top:10px}
+.tape{position:absolute;top:-14px;left:50%;width:90px;height:26px;background:#2f63e8cc;transform:translateX(-50%) rotate(4deg);border-radius:3px}
+.cover h1{font-size:clamp(34px,8.5vw,52px);margin-bottom:.35em}
+.cover h1 span{display:block;font-size:.5em;font-weight:600;margin-bottom:.35em}
+.stamp{display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:4px 0 22px}
+.stamp b{border:2.5px solid var(--ink);border-radius:10px;padding:6px 12px;font-size:15px;background:var(--mute)}
+.banner{margin:0 0 18px;padding:12px 14px;border:3px dashed var(--pink);border-radius:14px;font-weight:600;text-align:left}
+.banner:empty{display:none}
+</style>
+<section class="screen cover" data-name="Hello" id="s-cover">
+  <div class="card">
+    <div class="banner" id="cover-banner"></div>
+    <figure class="polaroid" id="polaroid">
+      <span class="tape"></span>
+      <img id="photo" src="photo.jpg" alt="Ofe and Demi">
+      <div class="ph" aria-hidden="true">
+        <svg viewBox="0 0 200 200" width="70%"><circle cx="72" cy="70" r="26" fill="#ffd23f" stroke="#1b1424" stroke-width="5"/><circle cx="130" cy="70" r="26" fill="#ff7a1a" stroke="#1b1424" stroke-width="5"/><path d="M36 170c0-40 18-62 36-62s36 22 36 62z" fill="#2f63e8" stroke="#1b1424" stroke-width="5"/><path d="M94 170c0-40 18-62 36-62s36 22 36 62z" fill="#ff4f8b" stroke="#1b1424" stroke-width="5"/><path d="M101 38c-6-9-18-3-12 6l12 12 12-12c6-9-6-15-12-6z" fill="#ff4f8b" stroke="#1b1424" stroke-width="4"/><circle cx="64" cy="68" r="3"/><circle cx="80" cy="68" r="3"/><circle cx="122" cy="68" r="3"/><circle cx="138" cy="68" r="3"/><path d="M64 80q8 7 16 0M122 80q8 7 16 0" stroke="#1b1424" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <figcaption>The hosts, freshly married and highly competitive</figcaption>
+    </figure>
+    <h1><span>You're invited to</span>Games Night at the Arogundades!</h1>
+    <p class="lead">Our first function as Mr &amp; Mrs. Come and play, eat, argue and laugh till your cheeks pain you.</p>
+    <div class="stamp"><b>Fri 18 Dec</b><b>6:30pm</b><b>Come comfy</b></div>
+    <div><button class="btn" data-go="1">Open the invite</button></div>
+  </div>
+</section>
+
+<!-- 2 · WHEN & WHERE -->
+<style>
+.when{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin:8px 0 24px}
+.cal{width:118px;border:3px solid var(--ink);border-radius:16px;overflow:hidden;text-align:center;background:var(--card);box-shadow:5px 5px 0 var(--ink);transform:rotate(-3deg)}
+.cal div{background:var(--pink);color:#fff;font:800 15px/1 Unbounded,sans-serif;padding:9px 0;border-bottom:3px solid var(--ink)}
+.cal strong{display:block;font:800 52px/1 Unbounded,sans-serif;padding:10px 0 4px}
+.cal span{display:block;font-weight:700;padding-bottom:10px}
+.when .time{font:800 clamp(24px,6vw,32px)/1.1 Unbounded,sans-serif}
+.facts{display:grid;gap:12px;margin:0 0 22px}
+.fact{border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px;background:var(--mute)}
+.fact b{display:block;font-family:Unbounded,sans-serif;font-size:15px;margin-bottom:4px}
+.fact p{margin:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+</style>
+<section class="screen" data-name="When" id="s-when">
+  <div class="card">
+    <span class="kicker">Save the date</span>
+    <h2>When &amp; where</h2>
+    <div class="when">
+      <div class="cal"><div>FRI</div><strong>18</strong><span>December</span></div>
+      <div><div class="time">6:30pm – 10:30pm</div><p class="note" style="margin:6px 0 0">Four hours of pure chaos. Come early, the gist starts before the games.</p></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>Where</b><p>Our place! The address shows up the moment you RSVP yes. Most of you already know the way, but still, RSVP abeg.</p></div>
+      <div class="fact"><b>Dress code</b><p>No dress code. Come comfy and ready to play. Charades in skinny jeans is a choice you'll regret.</p></div>
+    </div>
+    <div class="row">
+      <a class="btn alt" id="gcal" href="#" target="_blank" rel="noopener">Add to Google Calendar</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · GAMES -->
+<style>
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:8px}
+.game{border:3px solid var(--ink);border-radius:18px;padding:16px;background:var(--card);box-shadow:4px 4px 0 var(--ink);text-align:left}
+.game.big{grid-column:1/-1;background:var(--blue);color:#fff}
+.game.big p{color:#fff}
+.game.pink{background:var(--pink);color:#fff}
+.game h3{font-size:18px;margin-bottom:6px}
+.game p{margin:0;font-size:15px}
+.game .tag{display:inline-block;font-size:12px;font-weight:700;border:2px solid currentColor;border-radius:99px;padding:2px 9px;margin-bottom:10px}
+.secret{position:relative;overflow:hidden;background:repeating-linear-gradient(-45deg,var(--ink) 0 12px,#2b2236 12px 24px);color:#fbf1df;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;width:100%;font:inherit}
+.secret .seal{position:absolute;top:18px;left:50%;transform:translateX(-50%) rotate(-8deg);border:3px solid var(--pink);color:var(--pink);font:800 14px/1 Unbounded,sans-serif;padding:7px 10px;border-radius:6px;background:#1b1424;letter-spacing:.02em}
+.secret p{color:#fbf1df;font-weight:600;min-height:2.6em}
+.secret.wiggle{animation:wig .45s}
+@keyframes wig{20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+@media(max-width:420px){.games{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="screen" data-name="Games" id="s-games">
+  <div class="card">
+    <span class="kicker">The line-up</span>
+    <h2>What we're playing</h2>
+    <p class="lead">Teams, trash talk and bragging rights till next year.</p>
+    <div class="games">
+      <div class="game big">
+        <span class="tag">Brain games</span>
+        <h3>Are You Smarter Than a JSS2 Student?</h3>
+        <p>Quantitative and verbal reasoning, straight from the JSS2 syllabus. Common Entrance flashbacks loading. No calculators, no phones, no shame.</p>
+      </div>
+      <div class="game pink">
+        <span class="tag">Body games</span>
+        <h3>Charades</h3>
+        <p>No talking. Only vibes, wild gestures and your teammates shouting the wrong answer.</p>
+      </div>
+      <button class="game secret" data-secret><span class="seal">CLASSIFIED</span><h3>Game #3</h3><p>Tap if you dare</p></button>
+      <button class="game secret" data-secret><span class="seal">CLASSIFIED</span><h3>Game #4</h3><p>Tap if you dare</p></button>
+      <button class="game secret" data-secret><span class="seal">CLASSIFIED</span><h3>Game #5</h3><p>Tap if you dare</p></button>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · SLIDES -->
+<style>
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 20px}
+.rules div{border:3px solid var(--ink);border-radius:16px;padding:12px 8px;text-align:center;background:var(--mute)}
+.rules strong{display:block;font:800 clamp(22px,6vw,30px)/1 Unbounded,sans-serif;color:var(--pink)}
+.rules span{font-size:14px;font-weight:600}
+.topics{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.topics li>span,.topics li>button{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;width:100%;text-align:left;border:2.5px solid var(--ink);border-radius:12px;padding:10px 12px;background:var(--card);font-size:15px;min-height:44px}
+.topics li>button:hover{background:var(--mute)}
+.topics b{font-weight:600}
+.topics small{flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;border:2px solid var(--ink);white-space:nowrap}
+.topics .taken>span{opacity:.55}
+.topics .taken b{text-decoration:line-through;text-decoration-thickness:2px}
+.topics .mine>span{background:var(--pink);color:#fff}
+.topics .mine small{border-color:#fff}
+.topics em{font-style:normal;font-size:12px;color:var(--soft)}
+.tbox{max-height:360px;overflow:auto;padding:4px 4px 4px 0;margin-bottom:10px}
+</style>
+<section class="screen" data-name="Slides" id="s-slides">
+  <div class="card">
+    <span class="kicker">The main event</span>
+    <h2>Hot-take PowerPoint night</h2>
+    <p class="lead">Pick something outrageous and defend it with your whole chest. The crowd will heckle. The crowd will vote.</p>
+    <div class="rules"><div><strong>Solo</strong><span>just you</span></div><div><strong>6</strong><span>slides max</span></div><div><strong>5</strong><span>minutes</span></div></div>
+    <p>Not compulsory, but legends will present. Bring your slides on your phone or laptop and we'll put them on the screen.</p>
+    <h4>The topic shortlist</h4>
+    <p class="note" id="topic-count">Claim yours after you RSVP yes, or bring your own topic.</p>
+    <div class="tbox"><ul class="topics" id="topics-view"></ul></div>
+  </div>
+</section>
+
+<!-- 5 · POTLUCK -->
+<style>
+.pot{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.chips span{border:2.5px solid var(--ink);border-radius:99px;padding:5px 12px;font-weight:600;font-size:15px;background:var(--mute)}
+@media(max-width:480px){.pot{grid-template-columns:minmax(0,1fr)}.pot svg{width:120px;margin:0 auto;order:-1}}
+</style>
+<section class="screen" data-name="Food" id="s-food">
+  <div class="card">
+    <span class="kicker">Potluck-ish</span>
+    <div class="pot">
+      <div>
+        <h2>Bring a little something?</h2>
+        <p class="lead">We're cooking, but we want the table to overflow. Bring whatever you can carry and share.</p>
+      </div>
+      <svg viewBox="0 0 160 150" aria-hidden="true"><path d="M60 20q6-14 0-18M80 22q6-14 0-18M100 20q6-14 0-18" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="80" cy="42" rx="62" ry="12" fill="var(--ink)"/><path d="M20 48h120l-8 76a14 14 0 0 1-14 12H42a14 14 0 0 1-14-12z" fill="#ff7a1a" stroke="var(--ink)" stroke-width="5"/><path d="M6 66h14M140 66h14" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/><circle cx="58" cy="86" r="5" fill="var(--ink)"/><circle cx="102" cy="86" r="5" fill="var(--ink)"/><path d="M64 102q16 14 32 0" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div class="chips"><span>Small chops</span><span>A pot of something</span><span>Drinks</span><span>Dessert</span><span>Your mum's famous stew</span><span>Suya, if you love us</span></div>
+    <p>Not compulsory at all. If you come empty-handed, just bring your loudest laugh and your competitive spirit.</p>
+  </div>
+</section>
+
+<!-- 6 · RSVP -->
+<style>
+.house{margin:0 0 20px;padding-left:20px}
+.house li{margin-bottom:4px}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-weight:700;margin-bottom:6px}
+.field input,.own input{width:100%;min-height:50px;font-size:16px;padding:0 14px;border:3px solid var(--ink);border-radius:12px;background:var(--card)}
+.choices{display:grid;gap:10px;margin:4px 0 18px;border:0;padding:0}
+.choices legend{font-weight:700;margin-bottom:6px;padding:0}
+.choices label{display:flex;gap:12px;align-items:center;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;cursor:pointer;font-weight:700;background:var(--card);min-height:56px}
+.choices label small{display:block;font-weight:500;color:var(--soft)}
+.choices input{accent-color:var(--pink);width:20px;height:20px;flex:none}
+.choices label:has(input:checked){background:var(--ink);color:var(--card)}
+.choices label:has(input:checked) small{color:var(--card);opacity:.8}
+.lookup{margin-top:16px}
+.lookup summary{cursor:pointer;font-weight:600;color:var(--soft);min-height:44px;display:flex;align-items:center}
+.own{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 6px}
+.own input{flex:1 1 220px}
+.result h3{font-size:clamp(24px,6vw,30px)}
+.addr{border:3px solid var(--ink);border-radius:18px;padding:16px;background:var(--blue);color:#fff;margin:14px 0 22px;box-shadow:5px 5px 0 var(--ink)}
+.addr .big{font:800 20px/1.25 Unbounded,sans-serif;margin:4px 0 8px}
+.addr .lbl{font-weight:700;font-size:13px;opacity:.85}
+.addr .btn{background:#fff;color:#1b1424;box-shadow:3px 3px 0 #1b1424;min-height:44px;font-size:15px}
+.addr a.btn{margin-right:8px}
+.loading{padding:30px 0;text-align:center;font-weight:600}
+.loading i{display:inline-block;width:28px;height:28px;border:4px solid var(--ink);border-radius:6px;background:var(--pink);animation:roll 1s infinite;vertical-align:middle;margin-right:10px}
+@keyframes roll{to{transform:rotate(360deg)}}
+</style>
+<section class="screen" data-name="RSVP" id="s-rsvp">
+  <div class="card">
+    <span class="kicker">The serious part</span>
+    <h2>Are you coming?</h2>
+    <ul class="house">
+      <li><b>No plus-ones.</b> Make una no vex abeg, our landlord built our space for “intimate gatherings”.</li>
+      <li>RSVPs close at 4pm on Friday 18 Dec.</li>
+    </ul>
+    <div id="rsvp-body" aria-live="polite"></div>
+  </div>
+</section>
+
+</main>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;background:linear-gradient(transparent,var(--bg) 40%)}
+.nav .btn{min-width:130px}
+.nav .btn[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--ink);color:var(--card);padding:12px 18px;border-radius:14px;font-weight:600;max-width:min(92vw,420px);text-align:center;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.demo{display:block;position:relative;margin:10px auto 0;z-index:3;cursor:pointer;background:#1b1424;color:#ffd23f;font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;border:0}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-24px;width:10px;height:15px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+</style>
+<nav class="nav" aria-label="Previous and next">
+  <button class="btn alt" id="back">Back</button>
+  <button class="btn" id="next">Next</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ============ SETTINGS ============ */
+// Paste your Apps Script web app URL (ends in /exec). Leave empty to run the clickable demo with sample guests.
+const API_URL = 'https://script.google.com/macros/s/AKfycby3ybQmHxkiOxfC9oPe33SgvRlyiLOCA5Ho3ryTSq_tc3SMHSPdqXqg8LOusuYHuV_tTQ/exec';
+const CLOSES_AT = '2026-12-18T16:00:00+01:00';
+const CAP = 30;
+
+const DEFAULT_TOPICS = [
+  'Men who pee by the roadside should be castrated. No appeal.',
+  'Tinubu is the best president Nigeria has ever had',
+  'Ghana jollof is better and it is time we accepted it',
+  'Party jollof is the only real jollof. Home jollof is a rumour.',
+  'Aso-ebi should be optional, and anyone who forces it should be fined',
+  'Danfo drivers deserve national honours',
+  'Splitting the bill on a first date is a red flag',
+  'Women should pay bride price too',
+  'Landlords who collect two years’ rent upfront should do community service',
+  'Saying “I’m on my way” when you haven’t bathed should be a criminal offence',
+  'Indomie and egg is a balanced diet and doctors are hiding it',
+  'Mothers-in-law should need a visa to visit',
+  'Anyone who japa’d has lost the right to complain about Nigeria',
+  'Pineapple belongs in jollof rice',
+  'Abuja is not a real city',
+  'WhatsApp group admins should be elected, not appointed',
+  'People who reply “K” should be blocked by the government',
+  'Arsenal fans deserve government support',
+  'Pepper soup is a drink, not a food',
+  'Men who wear a singlet under their shirt are hiding something',
+  'Ofada rice is just regular rice with a bad attitude',
+  'NEPA taking light is good for family bonding',
+  'Owambe small chops are more important than the couple',
+  'Nollywood should ban the “billionaire’s son falls for village girl” storyline',
+  'Guests who don’t bring a gift should only get half a plate',
+  'Lagos traffic is a personality, not a problem'
+];
+
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const first = n => String(n || '').trim().split(/\s+/)[0];
+function normPhone(raw){
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.length === 11 && d[0] === '0') d = '234' + d.slice(1);
+  else if (d.length === 10 && /^[789]/.test(d)) d = '234' + d;
+  return d.length >= 10 && d.length <= 15 ? d : '';
+}
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'confetti';
+  const cols = ['#ff4f8b','#2f63e8','#ff7a1a','#1b1424','#ffd23f','#fff'];
+  box.innerHTML = Array.from({length: 110}, () =>
+    `<i style="left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${2.2+Math.random()*2}s;animation-delay:${Math.random()*.6}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 5200);
+}
+
+/* ============ demo backend (mirrors Code.gs) ============ */
+const demo = (() => {
+  const KEY = 'gn-demo-v1';
+  const seedNames = ['Tolu Bankole','Chidi Okafor','Amaka Eze','Seun Adeyemi','Kemi Lawal','Ifeanyi Obi','Zainab Musa','Bisi Ojo','Dayo Alabi','Nneka Udeh','Femi Cole','Ada Nwosu','Gbenga Ade','Yinka Shola','Uche Ibe','Halima Bello','Tunde Ogun','Funmi Ajayi','Emeka Nnaji'];
+  const seed = () => ({ guests: seedNames.map((name, i) => ({
+    name, phone: '23480100000' + String(i).padStart(2, '0'),
+    status: i < 14 ? 'Yes' : i < 17 ? 'Maybe' : 'No',
+    topic: i === 0 ? DEFAULT_TOPICS[2] : i === 1 ? DEFAULT_TOPICS[5] : i === 4 ? DEFAULT_TOPICS[11] : i === 6 ? 'Lagos landlords are the real government' : ''
+  })) });
+  let db; try { db = JSON.parse(store.get(KEY)); } catch(e) {}
+  if (!db || !Array.isArray(db.guests)) db = seed();
+  const save = () => store.set(KEY, JSON.stringify(db));
+  const find = p => p ? db.guests.find(g => g.phone === p) || null : null;
+  function state(){
+    const yes = db.guests.filter(g => g.status === 'Yes').length, maybe = db.guests.filter(g => g.status === 'Maybe').length, held = yes + maybe;
+    const taken = {};
+    db.guests.forEach(g => { if (g.status === 'Yes' && g.topic) taken[g.topic.toLowerCase()] = { t: g.topic, by: first(g.name) }; });
+    const topics = DEFAULT_TOPICS.map(t => ({ t, by: taken[t.toLowerCase()]?.by || '' }));
+    Object.entries(taken).forEach(([k, v]) => { if (!DEFAULT_TOPICS.some(t => t.toLowerCase() === k)) topics.push({ ...v, custom: true }); });
+    return { cap: CAP, yes, maybe, spotsLeft: Math.max(0, CAP - held), full: held >= CAP, closed: Date.now() > new Date(CLOSES_AT).getTime(), topics };
+  }
+  const me = g => !g ? null : { name: g.name, status: g.status, topic: g.topic || '',
+    address: g.status === 'Yes' ? '14 Sample Crescent, Lekki Phase 1, Lagos' : '',
+    addressNote: g.status === 'Yes' ? 'Demo address. Your real one goes in the backend settings.' : '', mapsLink: '' };
+  function handle(b){
+    if (b.action === 'state') return { ok: true, state: state() };
+    if (b.action === 'me') { const g = find(normPhone(b.phone)); return { ok: true, found: !!g, me: me(g), state: state() }; }
+    if (b.action === 'rsvp') {
+      const name = String(b.name || '').trim().slice(0, 60), phone = normPhone(b.phone), status = ['Yes','Maybe','No'].includes(b.status) ? b.status : '';
+      if (name.length < 2 || !phone || !status) return { ok: false, reason: 'invalid', state: state() };
+      const st = state(), g = find(phone);
+      if (st.closed && status !== 'No') return { ok: false, reason: 'closed', state: st };
+      const holding = g && (g.status === 'Yes' || g.status === 'Maybe');
+      if (status !== 'No' && !holding && st.full) return { ok: false, reason: 'full', state: st };
+      if (g) Object.assign(g, { name, status, topic: status === 'Yes' ? g.topic : '' });
+      else db.guests.push({ name, phone, status, topic: '' });
+      save(); return { ok: true, me: me(find(phone)), state: state() };
+    }
+    if (b.action === 'topic') {
+      const g = find(normPhone(b.phone));
+      if (!g || g.status !== 'Yes') return { ok: false, reason: 'notyes', state: state() };
+      const t = String(b.topic || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (t && db.guests.some(o => o !== g && o.status === 'Yes' && o.topic && o.topic.toLowerCase() === t.toLowerCase())) return { ok: false, reason: 'taken', state: state() };
+      g.topic = t; save(); return { ok: true, me: me(g), state: state() };
+    }
+    return { ok: false, reason: 'unknown' };
+  }
+  return {
+    call: b => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(handle(b)))), 450)),
+    reset(){ db = seed(); save(); }
+  };
+})();
+
+const api = b => API_URL
+  ? fetch(API_URL, { method: 'POST', body: JSON.stringify(b) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  : demo.call(b);
+
+/* ============ app state ============ */
+const S = { state: null, me: null, phone: store.get('gn-phone') || '', editing: false, busy: false };
+const screens = $$('.screen');
+let cur = 0;
+
+/* ============ navigation ============ */
+$('#pips').innerHTML = screens.map((s, i) => `<button aria-label="${esc(s.dataset.name)}" data-go="${i}"></button>`).join('');
+function go(i){
+  cur = Math.max(0, Math.min(screens.length - 1, i));
+  screens.forEach((s, j) => s.classList.toggle('on', j === cur));
+  $$('#pips button').forEach((b, j) => { b.classList.toggle('on', j === cur); b.classList.toggle('done', j < cur); b.setAttribute('aria-current', j === cur ? 'step' : 'false'); });
+  $('#back').hidden = cur === 0;
+  $('#next').hidden = cur === 0 || cur === screens.length - 1;
+  $('#next').textContent = cur === 0 ? 'Open the invite' : cur === screens.length - 2 ? 'RSVP time' : 'Next';
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(+g.dataset.go); });
+$('#back').addEventListener('click', () => go(cur - 1));
+$('#next').addEventListener('click', () => go(cur + 1));
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,select')) return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+
+/* ============ photo fallback ============ */
+const img = $('#photo');
+const noPhoto = () => $('#polaroid').classList.add('nophoto');
+img.addEventListener('error', noPhoto);
+if (img.complete && !img.naturalWidth) noPhoto();
+
+/* ============ calendar ============ */
+const cal = new URLSearchParams({ action: 'TEMPLATE', text: 'Games Night at the Arogundades', dates: '20261218T173000Z/20261218T213000Z',
+  details: 'Games, food, chaos and rage-bait PowerPoints. Bring something to share if you can!', location: "The Arogundades' place" });
+$('#gcal').href = 'https://calendar.google.com/calendar/render?' + cal.toString();
+
+/* ============ secret games ============ */
+const teases = ['Nice try. E dey classified.', 'Wait till Friday abeg.', 'Your curiosity has been noted.', 'Even Demi no know yet.', 'Access denied. Bring jollof.', 'Top secret. Very top. Very secret.'];
+$$('[data-secret]').forEach(b => b.addEventListener('click', () => {
+  b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
+  b.querySelector('p').textContent = teases[Math.floor(Math.random() * teases.length)];
+}));
+
+/* ============ rendering ============ */
+
+function topicItems(mode){
+  const mine = (S.me?.topic || '').toLowerCase();
+  return S.state.topics.map((x, i) => {
+    const isMine = mine && x.t.toLowerCase() === mine, taken = x.by && !isMine;
+    const tag = isMine ? '<small>Yours</small>' : taken ? `<small>${esc(x.by)} took it</small>` : mode === 'view' ? '<small>Up for grabs</small>' : '<small>Claim</small>';
+    const inner = `<b>${esc(x.t)}${x.custom ? ' <em>(their own)</em>' : ''}</b>${tag}`;
+    const pickable = mode === 'pick' && !taken && !isMine;
+    return `<li class="${isMine ? 'mine' : taken ? 'taken' : ''}">${pickable ? `<button data-topic="${i}">${inner}</button>` : `<span>${inner}</span>`}</li>`;
+  }).join('');
+}
+
+function renderTopicsView(){
+  if (!S.state) { $('#topics-view').innerHTML = '<li class="loading"><i></i>Shuffling topics…</li>'; return; }
+  $('#topics-view').innerHTML = topicItems('view');
+  const free = S.state.topics.filter(x => !x.by).length;
+  $('#topic-count').textContent = `${free} of ${S.state.topics.length} still up for grabs. Claim yours after you RSVP yes, or bring your own topic.`;
+}
+
+function renderBanner(){
+  const b = $('#cover-banner'), me = S.me;
+  if (!me) { b.textContent = ''; return; }
+  const f = esc(first(me.name));
+  b.innerHTML = me.status === 'Maybe'
+    ? `Oya ${f}, you're still a maybe! <button class="link" data-go="5" style="padding:0;min-height:0">Lock in your answer</button>`
+    : me.status === 'Yes' ? `Welcome back, ${f}! You're on the list. See you Friday.`
+    : `Hey ${f}, you said you can't make it. Changed your mind? <button class="link" data-go="5" style="padding:0;min-height:0">Update your RSVP</button>`;
+}
+
+const lookupHTML = `<details class="lookup"><summary>Already RSVP'd? Find your RSVP</summary>
+  <form class="own" id="lookup"><input type="tel" inputmode="tel" name="phone" placeholder="Your WhatsApp number" aria-label="Your WhatsApp number" required><button class="btn alt">Find me</button></form></details>`;
+
+const VIEWS = {
+  form(){
+    const me = S.me;
+    const opt = (v, label, sub) => `<label><input type="radio" name="status" value="${v}" ${me?.status === v ? 'checked' : ''} required><span>${label}<small>${sub}</small></span></label>`;
+    return `<form id="rsvp-form" novalidate>
+      <label class="field"><span>Your name</span><input name="name" autocomplete="name" required maxlength="60" value="${esc(me?.name || '')}" placeholder="e.g. Tolu Bankole"></label>
+      <label class="field"><span>WhatsApp number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required value="${esc(me ? S.phone : '')}" ${me ? 'readonly' : ''} placeholder="080…"></label>
+      <fieldset class="choices"><legend>So, are you coming?</legend>
+        ${opt('Yes', 'I dey come!', 'Save me a seat and some jollof')}
+        ${opt('Maybe', 'Maybe sha', 'Holds a seat for now. We’ll nudge you')}
+        ${opt('No', 'I no go fit come', 'We go miss you o')}
+      </fieldset>
+      <div class="row"><button class="btn" id="send">${me ? 'Update my RSVP' : 'Send my RSVP'}</button>${me ? '<button type="button" class="link" id="cancel-edit">Cancel</button>' : ''}</div>
+    </form>${me ? '' : lookupHTML}`;
+  },
+  yes(){
+    const me = S.me, f = esc(first(me.name));
+    return `<div class="result">
+      <h3>You're in, ${f}!</h3>
+      <p>Seat locked. See you Friday from 6:30pm. Come hungry and competitive.</p>
+      <div class="addr"><span class="lbl">The address</span><p class="big">${esc(me.address)}</p>${me.addressNote ? `<p>${esc(me.addressNote)}</p>` : ''}
+        <div class="row">${me.mapsLink ? `<a class="btn" href="${esc(me.mapsLink)}" target="_blank" rel="noopener">Open in Maps</a>` : ''}<button class="btn" id="copy-addr" type="button">Copy address</button></div></div>
+      <h4>${me.topic ? 'Your hot take' : 'Now pick your hot take'}</h4>
+      <p>${me.topic ? `You're defending: <b>${esc(me.topic)}</b>. Six slides, five minutes, no mercy.` : 'Grab one before someone else does, or bring your own. Totally optional.'}</p>
+      <div class="tbox"><ul class="topics">${topicItems('pick')}</ul></div>
+      <form class="own" id="own"><input name="t" maxlength="120" placeholder="Or type your own outrageous topic" aria-label="Your own topic"><button class="btn alt">Claim it</button></form>
+      <div class="row">${me.topic ? '<button class="link" id="drop" type="button">Drop my topic</button>' : ''}<button class="link" id="edit" type="button">Change my RSVP</button></div>
+    </div>`;
+  },
+  maybe(){
+    const f = esc(first(S.me.name));
+    return `<div class="result"><h3>Seat held for you, ${f}</h3>
+      <p>We're holding a seat for you for now. We'll nudge you on WhatsApp, but you can decide right now:</p>
+      <div class="row"><button class="btn" data-quick="Yes" type="button">I dey come!</button><button class="btn alt" data-quick="No" type="button">I no go fit</button></div>
+      <button class="link" id="edit" type="button">Edit my details</button></div>`;
+  },
+  no(){
+    const f = esc(first(S.me.name));
+    return `<div class="result"><h3>We go miss you o, ${f}!</h3>
+      <p>If your plans change, come back here before 4pm on Friday. If there's still space, you're in.</p>
+      <div class="row"><button class="btn" data-quick="Yes" type="button">Actually, I'm coming!</button><button class="link" id="edit" type="button">Edit my RSVP</button></div></div>`;
+  },
+  full(){
+    return `<div class="result"><h3>Full house!</h3><p>We don reach capacity. Our living room has officially tapped out. Make una no vex, next one is on us.</p>${lookupHTML}</div>`;
+  },
+  closed(){
+    return `<div class="result"><h3>RSVPs don close</h3><p>They closed at 4pm on Friday. If you're already on the list, we'll see you soon! Need to cancel? Just WhatsApp us.</p>${lookupHTML}</div>`;
+  }
+};
+
+function renderRsvp(){
+  const box = $('#rsvp-body'), st = S.state, me = S.me;
+  if (!st) { box.innerHTML = '<div class="loading"><i></i>Shuffling the cards…</div>'; return; }
+  let v;
+  if (me && !S.editing) v = me.status.toLowerCase();
+  else if (st.closed && !me) v = 'closed';
+  else if (st.full && !(me && me.status !== 'No')) v = 'full';
+  else v = 'form';
+  box.innerHTML = VIEWS[v]();
+}
+
+function renderAll(){ renderTopicsView(); renderBanner(); renderRsvp(); }
+
+/* ============ actions ============ */
+const reasons = {
+  full: 'Ah! We just reached capacity. Our living room don full 😭',
+  closed: 'RSVPs closed at 4pm on Friday. WhatsApp us if you need anything.',
+  invalid: 'Check your name and WhatsApp number abeg.',
+  taken: 'Someone just grabbed that topic. Pick another one!',
+  notyes: 'Only confirmed guests can claim a topic.',
+  error: 'Something went wrong on our side. Try again?'
+};
+function apply(res){
+  if (res.state) S.state = res.state;
+  if (res.me !== undefined && res.ok) S.me = res.me;
+}
+async function run(btn, body, onOk){
+  if (S.busy) return;
+  S.busy = true; const old = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Hold on…'; }
+  try {
+    const res = await api(body);
+    apply(res);
+    if (res.ok) onOk && onOk(res); else toast(reasons[res.reason] || reasons.error);
+  } catch (e) {
+    toast('Network don do us strong thing. Try again?');
+  } finally {
+    S.busy = false; if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = old; }
+    renderAll();
+  }
+}
+function rsvp(btn, name, phone, status){
+  run(btn, { action: 'rsvp', name, phone, status }, res => {
+    S.phone = normPhone(phone); store.set('gn-phone', S.phone); S.editing = false;
+    requestAnimationFrame(() => $('#rsvp-body').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    if (status === 'Yes') { confetti(); toast('Seat locked! See you Friday.'); }
+    else if (status === 'Maybe') toast('Seat held. We go nudge you!');
+    else toast('RSVP saved. We go miss you!');
+  });
+}
+
+$('#rsvp-body').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'rsvp-form') {
+    const el = f.elements, name = el['name'].value.trim(), phone = el['phone'].value, status = el['status'].value;
+    if (name.length < 2) return toast('Tell us your name abeg.');
+    if (!normPhone(phone)) return toast('That WhatsApp number doesn’t look right.');
+    if (!status) return toast('Pick yes, maybe or no.');
+    rsvp(f.querySelector('#send'), name, phone, status);
+  }
+  if (f.id === 'lookup') {
+    const p = normPhone(f.elements['phone'].value);
+    if (!p) return toast('That number doesn’t look right.');
+    run(f.querySelector('button'), { action: 'me', phone: p }, res => {
+      if (res.found) { S.phone = p; store.set('gn-phone', p); toast(`Found you, ${first(res.me.name)}!`); }
+      else toast('No RSVP with that number yet. Fill the form!');
+    });
+  }
+  if (f.id === 'own') {
+    const t = f.elements['t'].value.trim();
+    if (t.length < 4) return toast('Give your topic a little more drama.');
+    run(f.querySelector('button'), { action: 'topic', phone: S.phone, topic: t }, () => toast('Topic claimed. Start cooking those slides!'));
+  }
+});
+
+$('#rsvp-body').addEventListener('click', e => {
+  const t = e.target.closest('[data-topic]');
+  if (t) return run(null, { action: 'topic', phone: S.phone, topic: S.state.topics[+t.dataset.topic].t }, () => toast('Topic claimed. Six slides, five minutes. Go!'));
+  const q = e.target.closest('[data-quick]');
+  if (q) return rsvp(q, S.me.name, S.phone, q.dataset.quick);
+  if (e.target.closest('#edit')) { S.editing = true; return renderRsvp(); }
+  if (e.target.closest('#cancel-edit')) { S.editing = false; return renderRsvp(); }
+  if (e.target.closest('#drop')) return run(null, { action: 'topic', phone: S.phone, topic: '' }, () => toast('Topic released back into the wild.'));
+  if (e.target.closest('#copy-addr')) {
+    const txt = S.me.address;
+    navigator.clipboard?.writeText(txt).then(() => toast('Address copied!'), () => toast(txt));
+  }
+});
+
+/* ============ demo ribbon ============ */
+if (!API_URL) {
+  const d = document.createElement('button');
+  d.className = 'demo'; d.type = 'button'; d.textContent = 'Demo mode · sample guests · tap to reset';
+  d.addEventListener('click', () => { demo.reset(); store.del('gn-phone'); S.me = null; S.phone = ''; S.editing = false; boot(); toast('Demo reset'); });
+  document.body.prepend(d);
+}
+
+/* ============ boot ============ */
+async function boot(){
+  renderAll();
+  try {
+    const res = S.phone ? await api({ action: 'me', phone: S.phone }) : await api({ action: 'state' });
+    S.state = res.state;
+    if (S.phone) { S.me = res.found ? res.me : null; if (!res.found) { store.del('gn-phone'); S.phone = ''; } }
+  } catch (e) { toast('Network don do us strong thing. Refresh?'); }
+  renderAll();
+}
+go(0);
+boot();
+}
+</script>
+</body>
+</html>
